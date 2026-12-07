@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text resources used by the manifest, intents and notifications. -->
+<resources>
+    <string name="app_name">QuizQuest</string>
+    <string name="about_title">About QuizQuest</string>
+    <string name="share_chooser_title">Share your score via</string>
+    <string name="no_share_app">No app available to share with</string>
+    <string name="notification_channel_name">Quiz results</string>
+    <string name="notification_channel_description">Shows your score after each quiz</string>
+</resources>
