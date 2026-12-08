@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +31,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -39,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.example.quizquest.R
 import com.example.quizquest.data.Category
 import com.example.quizquest.data.QuestionBank
+import com.example.quizquest.ui.components.AdminPinDialog
 import com.example.quizquest.ui.components.NotificationPermissionCard
 import com.example.quizquest.ui.theme.QuizQuestTheme
 
@@ -47,8 +53,17 @@ import com.example.quizquest.ui.theme.QuizQuestTheme
 fun HomeScreen(
     categories: List<Category>,
     onCategoryClick: (Category) -> Unit,
-    onAboutClick: () -> Unit
+    onAboutClick: () -> Unit,
+    onAdminLogin: () -> Unit
 ) {
+    var showPin by rememberSaveable { mutableStateOf(false) }
+    if (showPin) {
+        AdminPinDialog(
+            onSuccess = { showPin = false; onAdminLogin() },
+            onDismiss = { showPin = false }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -57,6 +72,9 @@ fun HomeScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 ),
                 actions = {
+                    IconButton(onClick = { showPin = true }) {
+                        Icon(Icons.Filled.Lock, contentDescription = "Admin panel")
+                    }
                     IconButton(onClick = onAboutClick) {
                         Icon(Icons.Filled.Info, contentDescription = "About")
                     }

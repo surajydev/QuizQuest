@@ -1,4 +1,4 @@
-// Navigation graph: 3 routes (Home, Quiz, Result) with string nav arguments (Unit V: Navigation Compose).
+// Navigation graph: Home, Quiz, Result plus the admin panel routes with string nav arguments (Unit V: Navigation Compose).
 // Passing data between screens with route arguments covers Unit III: passing data.
 package com.example.quizquest.ui.navigation
 
@@ -17,9 +17,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.quizquest.data.QuestionBank
+import com.example.quizquest.data.QuizRepository
 import com.example.quizquest.logic.QuizLogic
+import com.example.quizquest.ui.screens.AdminScreen
 import com.example.quizquest.ui.screens.HomeScreen
+import com.example.quizquest.ui.screens.QuizEditorScreen
 import com.example.quizquest.ui.screens.QuizScreen
 import com.example.quizquest.ui.screens.ResultScreen
 
@@ -27,9 +29,12 @@ object Routes {
     const val HOME = "home"
     const val QUIZ = "quiz/{categoryId}"
     const val RESULT = "result/{categoryId}/{score}/{answers}"
+    const val ADMIN = "admin"
+    const val EDITOR = "admin/{categoryId}"
 
     fun quiz(id: String) = "quiz/$id"
     fun result(id: String, score: Int, answersEncoded: String) = "result/$id/$score/$answersEncoded"
+    fun editor(id: String) = "admin/$id"
 }
 
 private const val TAG = "QuizQuest"
@@ -45,13 +50,34 @@ fun QuizNavGraph(
 
         composable(Routes.HOME) {
             HomeScreen(
-                categories = QuestionBank.categories,
+                categories = QuizRepository.playableCategories,
                 onCategoryClick = { category ->
                     Log.d(TAG, "Category picked: ${category.id}")
                     navController.navigate(Routes.quiz(category.id))
                 },
-                onAboutClick = onOpenAbout
+                onAboutClick = onOpenAbout,
+                onAdminLogin = { navController.navigate(Routes.ADMIN) }
             )
+        }
+
+        composable(Routes.ADMIN) {
+            AdminScreen(
+                onBack = { navController.popBackStack() },
+                onEditQuiz = { id -> navController.navigate(Routes.editor(id)) }
+            )
+        }
+
+        composable(
+            route = Routes.EDITOR,
+            arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
+        ) { entry ->
+            val categoryId = entry.arguments?.getString("categoryId").orEmpty()
+            val category = QuizRepository.findCategory(categoryId)
+            if (category == null || !QuizRepository.isCustom(categoryId)) {
+                NotFound(onHome = { navController.popBackStack(Routes.HOME, inclusive = false) })
+            } else {
+                QuizEditorScreen(category = category, onBack = { navController.popBackStack() })
+            }
         }
 
         composable(
@@ -59,7 +85,7 @@ fun QuizNavGraph(
             arguments = listOf(navArgument("categoryId") { type = NavType.StringType })
         ) { entry ->
             val categoryId = entry.arguments?.getString("categoryId").orEmpty()
-            val category = QuestionBank.findCategory(categoryId)
+            val category = QuizRepository.findCategory(categoryId)
             if (category == null) {
                 Log.e(TAG, "Unknown category: $categoryId")
                 NotFound(onHome = { navController.popBackStack(Routes.HOME, inclusive = false) })
@@ -90,7 +116,7 @@ fun QuizNavGraph(
             val categoryId = entry.arguments?.getString("categoryId").orEmpty()
             val score = entry.arguments?.getInt("score") ?: 0
             val answers = QuizLogic.decodeAnswers(entry.arguments?.getString("answers").orEmpty())
-            val category = QuestionBank.findCategory(categoryId)
+            val category = QuizRepository.findCategory(categoryId)
             if (category == null) {
                 NotFound(onHome = { navController.popBackStack(Routes.HOME, inclusive = false) })
             } else {

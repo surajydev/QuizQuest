@@ -8,13 +8,24 @@ Source code: https://github.com/surajydev/QuizQuest · Project report: [docs/Qui
 
 The user picks a quiz category on the Home screen, answers 5 multiple-choice questions one at a time, and then sees a Result screen with their score, a percentage, a feedback message and a review of every answer. From the Result screen they can **Retry**, go **Home**, or **Share** their score. An **About** screen opens as a separate activity. After a quiz is submitted, a notification shows the score (if notification permission was granted).
 
-There are three categories: Kotlin Basics, Android Basics and General Knowledge.
+There are three built-in categories: Kotlin Basics, Android Basics and General Knowledge.
+
+### Admin panel
+
+Tap the **lock icon** on the Home screen and enter the PIN **1234** to open the admin panel. There you can:
+
+- create a new quiz (title + icon),
+- add questions to it (question text, 4 options, and the correct answer),
+- delete questions or whole custom quizzes.
+
+Custom quizzes are saved to `custom_quizzes.json` in the app's private storage, so they are still there after the app restarts. They appear on the Home screen as soon as they have at least one question. The three built-in quizzes are read-only.
 
 ### Screen flow
 
 ```
 MainActivity (NavHost)
   Home ──category──▶ Quiz ──score + answers──▶ Result
+   │ lock icon + PIN ──▶ Admin ──▶ Quiz editor (admin/{categoryId})
    │                                             │  │
    │ app bar "Info" icon                         │  └─ Share button ──▶ implicit intent (ACTION_SEND)
    ▼                                             └──── on Submit ──▶ notification (runtime permission)
@@ -35,7 +46,7 @@ Tools used: Gradle 9.5.0, AGP 9.3.3 (with built-in Kotlin support), Kotlin 2.2.1
 - In Android Studio: right-click `app/src/test` → **Run Tests**.
 - From a terminal: `./gradlew test` (Windows: `gradlew.bat test`).
 
-There are 10 JUnit tests in `QuizLogicTest.kt` and `QuestionBankTest.kt`.
+There are 16 JUnit tests in `QuizLogicTest.kt`, `QuestionBankTest.kt` and `QuizValidatorTest.kt`.
 
 ## 4. Syllabus mapping
 
@@ -56,14 +67,16 @@ There are 10 JUnit tests in `QuizLogicTest.kt` and `QuestionBankTest.kt`.
 | IV | Logo `Image` | `HomeScreen.kt`, `AboutActivity.kt` |
 | IV | `Box` + `CircleShape` (score circle, question chips) | `ResultScreen.kt`, `QuizScreen.kt` |
 | IV | Selected option highlighted through state | `QuizScreen.kt` (`OptionItem`) |
-| V | Navigation Compose: NavHost, NavController, 3 routes with arguments | `ui/navigation/QuizNavGraph.kt` |
+| V | Navigation Compose: NavHost, NavController, 5 routes with arguments (incl. admin) | `ui/navigation/QuizNavGraph.kt` |
+| IV | Admin forms: `OutlinedTextField`, `RadioButton`, `FilterChip`, `AlertDialog`; `mutableStateListOf` updates Home live | `ui/screens/AdminScreen.kt`, `QuizEditorScreen.kt`, `data/QuizRepository.kt` |
+| VI | Saving custom quizzes to a JSON file with `try/catch` for `IOException` / `JSONException` | `data/QuizRepository.kt` |
 | V | `LazyVerticalGrid` / `LazyRow` / `LazyColumn` | `HomeScreen.kt` / `QuizScreen.kt` / `ResultScreen.kt` |
 | V | Material 3 theme: colours, typography, shapes, dark mode | `ui/theme/Color.kt`, `Type.kt`, `Theme.kt` |
 | V | `TopAppBar` on every screen | all screens + `AboutActivity.kt` |
 | VI | `POST_NOTIFICATIONS` in manifest + runtime request | `AndroidManifest.xml`, `ui/components/NotificationPermissionCard.kt` |
 | VI | Logcat (`Log.d` / `Log.w` / `Log.e`) | `MainActivity.kt`, `QuizScreen.kt`, `NotificationHelper.kt`, others |
 | VI | `try/catch` around share intent and notification | `MainActivity.kt`, `util/NotificationHelper.kt` |
-| VI | JUnit unit tests | `app/src/test/.../QuizLogicTest.kt`, `QuestionBankTest.kt` |
+| VI | JUnit unit tests (incl. admin input validation) | `app/src/test/.../QuizLogicTest.kt`, `QuestionBankTest.kt`, `QuizValidatorTest.kt` |
 
 ## 5. Demo script for the viva
 
@@ -81,7 +94,9 @@ f. Go Home and tap the **Info** icon in the app bar to open About (explicit inte
 
 g. Press the phone's **Home** button and show **onPause → onStop** in Logcat.
 
-h. Run the unit tests (right-click `app/src/test` → Run Tests) and show 10 passing.
+h. Tap the **lock** icon, enter 1234, create a quiz, add two questions, go back to Home and play it. Restart the app to show it was saved.
+
+i. Run the unit tests (right-click `app/src/test` → Run Tests) and show 16 passing.
 
 ## 6. Prototype in Base44
 
@@ -125,6 +140,9 @@ An explicit intent names the exact component to start (`Intent(this, AboutActivi
 
 **What happens if the notification permission is denied?**
 The app still works. The card changes to "Notifications are off…", and `NotificationHelper.showResult` checks the permission, logs a warning and returns without posting.
+
+**How does the admin panel save quizzes?**
+`QuizRepository` turns the custom quizzes into JSON with `org.json` (built into Android) and writes it to a file in `context.filesDir`. On start-up `MainActivity` calls `QuizRepository.init()`, which reads the file back. The list is a `mutableStateListOf`, so screens recompose when a quiz is added or deleted.
 
 **Why is `minSdk` 26?**
 API 26 (Android 8.0) introduced notification channels and adaptive icons, which the app uses directly without version checks. It still covers almost all active devices.

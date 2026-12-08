@@ -9,7 +9,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.quizquest.data.QuestionBank
+import com.example.quizquest.data.QuizRepository
 import com.example.quizquest.ui.navigation.QuizNavGraph
 import com.example.quizquest.ui.theme.QuizQuestTheme
 import com.example.quizquest.util.NotificationHelper
@@ -21,6 +21,7 @@ class MainActivity : ComponentActivity() {
         // savedInstanceState is non-null when the activity is re-created, e.g. after rotation.
         Log.d(LIFECYCLE_TAG, "onCreate (re-created after rotation: ${savedInstanceState != null})")
 
+        QuizRepository.init(applicationContext) // loads quizzes created in the admin panel
         NotificationHelper.createChannel(this)
         enableEdgeToEdge()
 
@@ -72,8 +73,8 @@ class MainActivity : ComponentActivity() {
     // Explicit intent: names the exact activity to open and passes data with putExtra.
     private fun openAbout() {
         val intent = Intent(this, AboutActivity::class.java).apply {
-            putExtra(AboutActivity.EXTRA_CATEGORY_COUNT, QuestionBank.categories.size)
-            putExtra(AboutActivity.EXTRA_QUESTION_COUNT, QuestionBank.totalQuestions())
+            putExtra(AboutActivity.EXTRA_CATEGORY_COUNT, QuizRepository.categories.size)
+            putExtra(AboutActivity.EXTRA_QUESTION_COUNT, QuizRepository.totalQuestions())
         }
         Log.d(TAG, "Opening AboutActivity with an explicit intent")
         startActivity(intent)
