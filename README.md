@@ -16,9 +16,10 @@ Tap the **lock icon** on the Home screen and enter the PIN **1234** to open the 
 
 - create a new quiz (title + icon),
 - add questions to it (question text, 4 options, and the correct answer),
-- delete questions or whole custom quizzes.
+- delete questions or whole custom quizzes,
+- see **Results** (second tab): every submitted quiz is saved with its score and time; the tab shows attempts, average and best score per quiz, the recent attempts, and a **Clear results** button.
 
-Custom quizzes are saved to `custom_quizzes.json` in the app's private storage, so they are still there after the app restarts. They appear on the Home screen as soon as they have at least one question. The three built-in quizzes are read-only.
+Custom quizzes are saved to `custom_quizzes.json` and results to `results.json` in the app's private storage, so they are still there after the app restarts. They appear on the Home screen as soon as they have at least one question. The three built-in quizzes are read-only.
 
 ### Screen flow
 
@@ -46,7 +47,7 @@ Tools used: Gradle 9.5.0, AGP 9.3.3 (with built-in Kotlin support), Kotlin 2.2.1
 - In Android Studio: right-click `app/src/test` → **Run Tests**.
 - From a terminal: `./gradlew test` (Windows: `gradlew.bat test`).
 
-There are 16 JUnit tests in `QuizLogicTest.kt`, `QuestionBankTest.kt` and `QuizValidatorTest.kt`.
+There are 20 JUnit tests in `QuizLogicTest.kt`, `QuestionBankTest.kt`, `QuizValidatorTest.kt` and `ResultStatsTest.kt`.
 
 ## 4. Syllabus mapping
 
@@ -96,7 +97,7 @@ g. Press the phone's **Home** button and show **onPause → onStop** in Logcat.
 
 h. Tap the **lock** icon, enter 1234, create a quiz, add two questions, go back to Home and play it. Restart the app to show it was saved.
 
-i. Run the unit tests (right-click `app/src/test` → Run Tests) and show 16 passing.
+i. Run the unit tests (right-click `app/src/test` → Run Tests) and show 20 passing.
 
 ## 6. Prototype in Base44
 

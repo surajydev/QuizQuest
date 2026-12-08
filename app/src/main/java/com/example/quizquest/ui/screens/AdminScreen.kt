@@ -1,4 +1,4 @@
-// Admin panel: lists every quiz, creates new quizzes and deletes custom ones.
+// Admin panel with two tabs: Quizzes (create, edit, delete) and Results (saved attempts).
 package com.example.quizquest.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +26,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -52,6 +54,7 @@ fun AdminScreen(onBack: () -> Unit, onEditQuiz: (String) -> Unit) {
     var emoji by rememberSaveable { mutableStateOf(EMOJIS.first()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var toDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    var tab by rememberSaveable { mutableStateOf(0) }
     val categories = QuizRepository.categories
 
     Scaffold(
@@ -67,8 +70,14 @@ fun AdminScreen(onBack: () -> Unit, onEditQuiz: (String) -> Unit) {
             )
         }
     ) { innerPadding ->
+      Column(Modifier.fillMaxSize().padding(innerPadding)) {
+        TabRow(selectedTabIndex = tab) {
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Quizzes") })
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Results") })
+        }
+        if (tab == 1) AdminResultsTab() else
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -117,6 +126,7 @@ fun AdminScreen(onBack: () -> Unit, onEditQuiz: (String) -> Unit) {
                 )
             }
         }
+      }
     }
 
     toDelete?.let { id ->

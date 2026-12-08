@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.quizquest.data.QuizRepository
+import com.example.quizquest.data.ResultsRepository
 import com.example.quizquest.ui.navigation.QuizNavGraph
 import com.example.quizquest.ui.theme.QuizQuestTheme
 import com.example.quizquest.util.NotificationHelper
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
         Log.d(LIFECYCLE_TAG, "onCreate (re-created after rotation: ${savedInstanceState != null})")
 
         QuizRepository.init(applicationContext) // loads quizzes created in the admin panel
+        ResultsRepository.init(applicationContext) // loads saved results for the admin Results tab
         NotificationHelper.createChannel(this)
         enableEdgeToEdge()
 
@@ -32,6 +34,7 @@ class MainActivity : ComponentActivity() {
                     onOpenAbout = { openAbout() },
                     onShareScore = { message -> shareScore(message) },
                     onQuizFinished = { title, score, total ->
+                        ResultsRepository.record(title, score, total)
                         NotificationHelper.showResult(this@MainActivity, title, score, total)
                     }
                 )
